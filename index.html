@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Python Framework</title>
+<meta name="claude:search" content="Interactive collapsible mind-map tree of the Python ecosystem, styled like the OSINT Framework. Click domains to expand libraries and frameworks, search by name, pan and zoom. Click a library to search it on PyPI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#1c1c1c;--fg:#b4b9c0;--ln:#555;--nd:#3d5a73;--hi:#e5b94a;--pn:#262626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f6f4;--fg:#33383f;--ln:#b5b5b0;--nd:#8fb0cc;--pn:#ffffff;color-scheme:light}}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px system-ui,sans-serif}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap;background:var(--pn)}
+input,button{background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;font:inherit}
+input{min-width:180px;flex:1;max-width:320px}button{cursor:pointer}
+#st{margin-left:auto;opacity:.7}
+svg{width:100%;height:100%;display:block}
+.l{fill:none;stroke:var(--ln);stroke-width:1}
+.n circle{fill:var(--bg);stroke:var(--nd);stroke-width:2;cursor:pointer}
+.n.k circle{fill:var(--nd)}
+.n text{fill:var(--fg);font-size:12px;cursor:pointer}
+.n.m text{fill:var(--hi);font-weight:600}.n.m circle{stroke:var(--hi)}
+</style></head><body>
+<div id="bar"><input id="q" placeholder="Search libraries (e.g. fastapi, scapy)…"><button id="ea">Expand all</button><button id="ca">Collapse all</button><button id="fit">Reset view</button><span id="st"></span></div>
+<svg id="v"><g id="g"></g></svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const DATA={
+"Language Core":{"Internals & Typing":"dis,ast,inspect,typing,mypy,pyright,pydantic,attrs,dataclasses,typeguard,beartype,msgspec,cattrs",
+"Concurrency":"asyncio,threading,multiprocessing,concurrent.futures,trio,anyio,gevent,eventlet,uvloop,curio,joblib,greenlet",
+"Packaging & Env":"pip,uv,poetry,pdm,hatch,setuptools,flit,pipx,conda,virtualenv,pyenv,pip-tools,twine,maturin,pyinstaller,nuitka,cx_Freeze,briefcase",
+"Testing & Quality":"pytest,unittest,hypothesis,tox,nox,coverage,mock,faker,factory_boy,locust,behave,robotframework,ruff,black,flake8,pylint,isort,pre-commit,bandit,vulture",
+"CLI & TUI":"argparse,click,typer,fire,docopt,rich,textual,prompt_toolkit,urwid,curses,tqdm,colorama,questionary,cmd2",
+"Performance & Interop":"cProfile,py-spy,line_profiler,memray,scalene,Cython,Numba,cffi,ctypes,pybind11,PyO3,mypyc,pypy,Pythran,cupy,taichi,mojo",
+"Config & Utils":"python-dotenv,dynaconf,hydra,omegaconf,pyyaml,toml,tomli,jsonschema,arrow,pendulum,more-itertools,toolz,boltons,loguru,structlog,tenacity,cachetools,diskcache"},
+"Systems & OS":{"Process & Files":"os,sys,subprocess,pathlib,shutil,signal,psutil,watchdog,fcntl,mmap,tempfile,glob,sh,plumbum,pexpect,pty",
+"Low-level":"ctypes,struct,array,select,selectors,termios,resource,pyserial,pyusb,evdev,pyudev",
+"Remote Admin":"paramiko,fabric,invoke,asyncssh,netmiko,pywinrm,spur,ansible",
+"Windows":"pywin32,wmi,pywinauto,winreg,comtypes,pythonnet,winshell",
+"Language Tooling":"lark,ply,pyparsing,libcst,parso,jedi,rope,astroid,tree-sitter,antlr4,sly"},
+"Networking":{"Protocols":"socket,ssl,scapy,dpkt,pyshark,twisted,pyroute2,netaddr,ipaddress,dnspython,pyOpenSSL,h2,aioquic",
+"HTTP & RPC Clients":"requests,httpx,aiohttp,urllib3,grpcio,websockets,zeep,pycurl,httplib2,treq,paho-mqtt,pyzmq,nats-py,pika,kafka-python,confluent-kafka",
+"Network Automation":"netmiko,napalm,nornir,ncclient,pyats,scrapli,trigger,pysnmp,textfsm,ttp",
+"Proxies & Servers":"mitmproxy,proxy.py,pyftpdlib,aiosmtpd,smtpd,pyngrok,sshtunnel"},
+"Web":{"Full-stack Frameworks":"Django,Flask,Pyramid,web2py,CherryPy,Bottle,TurboGears,Masonite,Zope,Reflex,Pynecone",
+"Async/API Frameworks":"FastAPI,Starlette,Litestar,Sanic,Tornado,aiohttp,Quart,BlackSheep,Falcon,Hug,Robyn,Django-Ninja,Connexion,Responder,Emmett",
+"Servers":"gunicorn,uvicorn,hypercorn,waitress,daphne,granian,uWSGI,mod_wsgi,gevent,meinheld",
+"APIs & Serialization":"djangorestframework,marshmallow,strawberry-graphql,graphene,ariadne,flask-restx,drf-spectacular,orjson,ujson,grpcio,connexion,apispec,flask-smorest",
+"Data Layer":"SQLAlchemy,SQLModel,Django ORM,Peewee,Tortoise-ORM,Pony,alembic,psycopg,asyncpg,aiomysql,pymongo,motor,redis-py,sqlite3,mysqlclient,databases,Beanie,ODMantic",
+"Background Jobs":"Celery,RQ,Dramatiq,Huey,arq,APScheduler,taskiq,Temporal,Kombu",
+"Auth & Security":"authlib,pyjwt,python-jose,passlib,argon2-cffi,bcrypt,django-allauth,flask-login,flask-security,oauthlib,itsdangerous,python-multipart",
+"Templating & UI":"Jinja2,Mako,Genshi,HTMX,django-htmx,Streamlit,Gradio,Dash,NiceGUI,Panel,Voila,Flet,PyScript,Reflex,Anvil,Pywebio,Shiny",
+"CMS & Apps":"Wagtail,django-cms,Mezzanine,Plone,Saleor,Odoo,Frappe,Indico,Sentry",
+"Scraping":"BeautifulSoup,lxml,Scrapy,Playwright,Selenium,pyppeteer,MechanicalSoup,requests-html,parsel,newspaper3k,trafilatura,undetected-chromedriver,Crawl4AI,Firecrawl,cloudscraper"},
+"Automation":{"Scheduling & Workflow":"schedule,APScheduler,Prefect,Airflow,Dagster,Luigi,Kestra,Celery-beat,Rocketry,Invoke,doit,Snakemake,Nextflow",
+"Browser & Desktop":"Playwright,Selenium,pyautogui,pywinauto,pynput,keyboard,mouse,pyperclip,pygetwindow,Sikuli,dogtail,uiautomation,mss,pytesseract,easyocr",
+"Office & Files":"openpyxl,xlsxwriter,python-docx,python-pptx,pypdf,PyMuPDF,reportlab,pdfplumber,docxtpl,pandas,Pillow,weasyprint,fpdf2,camelot,tabula-py,xlrd",
+"Bots & Messaging":"python-telegram-bot,aiogram,discord.py,slack-sdk,tweepy,praw,twilio,smtplib,imaplib,yagmail,pywhatkit,instaloader,Telethon,pyrogram,matrix-nio",
+"Notifications & Monitoring":"plyer,win10toast,pushbullet.py,apprise,ntfy,notifiers,healthchecks,uptime-kuma-api"},
+"DevOps & Cloud":{"Cloud SDKs":"boto3,azure-sdk,google-cloud,oci,alibabacloud,digitalocean,linode_api4,hcloud,cloudflare,supabase,firebase-admin,modal,runpod",
+"IaC & Config Mgmt":"Ansible,Pulumi,AWS-CDK,Terraform-CDK,SaltStack,Fabric,Troposphere,Cloudformation-cli,Checkov,pyinfra,Chef-no,Ansible-runner,moto,localstack",
+"Containers & K8s":"docker,podman-py,kubernetes,Kopf,kr8s,pykube,docker-compose,testcontainers,dagger,skaffold,Tilt,kubespec",
+"CI/CD & Observability":"GitPython,PyGithub,python-gitlab,pre-commit,prometheus-client,opentelemetry,sentry-sdk,structlog,loguru,statsd,datadog,newrelic,grafanalib,elastic-apm,jenkinsapi"},
+"Data Science & Eng":{"Analysis":"NumPy,pandas,Polars,DuckDB,pyarrow,Vaex,Modin,Dask,xarray,datatable,cuDF,ibis,siuba,pandera,great-expectations,ydata-profiling,sweetviz,Dtale",
+"Visualization":"Matplotlib,Seaborn,Plotly,Altair,Bokeh,HoloViews,plotnine,Pygal,Folium,pydeck,Datashader,Vega,PyVista,Mayavi,Kaleido,networkx,pyvis,graphviz",
+"Data Engineering":"pyspark,Dask,Ray,dbt,Airflow,Dagster,Kafka,Delta-rs,PyIceberg,Flink,Beam,Luigi,Prefect,Meltano,Airbyte,Singer,petl,Bonobo,PyFlink",
+"Vector & DB Clients":"FAISS,Qdrant,Chroma,pgvector,Weaviate,Pinecone,Milvus,LanceDB,Annoy,hnswlib,ScaNN,SQLAlchemy,psycopg,cassandra-driver,neo4j,py2neo,elasticsearch-py,clickhouse-driver,snowflake-connector",
+"Stats & Time Series":"SciPy,statsmodels,PyMC,lifelines,Prophet,sktime,darts,tsfresh,pmdarima,Arch,GluonTS,NeuralProphet,Stan,ArviZ,pingouin"},
+"ML & AI":{"Classical ML":"scikit-learn,XGBoost,LightGBM,CatBoost,imbalanced-learn,Optuna,Hyperopt,auto-sklearn,TPOT,FLAML,AutoGluon,H2O,mlxtend,yellowbrick,cuML,Orange",
+"Deep Learning":"PyTorch,TensorFlow,Keras,JAX,Flax,Lightning,timm,fastai,ONNX,MXNet,PaddlePaddle,Triton,DeepSpeed,Accelerate,Equinox,TorchMetrics,Ignite,Catalyst,Chainer",
+"Computer Vision":"OpenCV,torchvision,Albumentations,Ultralytics,Detectron2,MMDetection,Kornia,segmentation-models,MediaPipe,imgaug,scikit-image,Pillow,Roboflow,SAM,DeepFace,face_recognition,insightface",
+"Medical Imaging":"MONAI,SimpleITK,pydicom,nibabel,TorchIO,Grad-CAM,medpy,ITK,nnU-Net,3D-Slicer,DeepLesion,OpenSlide,histolab",
+"NLP & Speech":"Transformers,spaCy,NLTK,Gensim,sentence-transformers,Stanza,flair,TextBlob,AllenNLP,Whisper,faster-whisper,pyannote,TTS,Coqui,librosa,torchaudio,speechbrain,vosk,nemo",
+"LLM & Generative":"transformers,peft,trl,vllm,llama-cpp-python,Ollama,diffusers,bitsandbytes,Unsloth,Axolotl,LiteLLM,Outlines,Guidance,xformers,flash-attn,ctransformers,GPT4All,mlx,sglang,ComfyUI",
+"Agentic AI & RAG":"LangChain,LangGraph,LlamaIndex,CrewAI,AutoGen,DSPy,Haystack,smolagents,PydanticAI,Semantic-Kernel,MCP-SDK,OpenAI-Agents,Agno,Instructor,Mirascope,browser-use,OpenInterpreter,Letta,Mem0,Ragas,DeepEval,promptfoo,LangSmith,Langfuse,Phoenix",
+"Reinforcement Learning":"Gymnasium,Stable-Baselines3,RLlib,CleanRL,PettingZoo,TorchRL,Tianshou,Acme,Dopamine,Brax,MuJoCo,PyBullet,Isaac-Lab,Unity-MLAgents",
+"MLOps":"MLflow,Weights&Biases,DVC,BentoML,Kubeflow,ZenML,Metaflow,Feast,Seldon,KServe,TensorRT,OpenVINO,TorchServe,Ray-Serve,ClearML,Comet,Neptune,Evidently,whylogs,Optimum",
+"Explainability & Fairness":"SHAP,LIME,Captum,InterpretML,Alibi,Fairlearn,AIF360,ELI5,Quantus,TorchCAM,pytorch-grad-cam,DiCE,Anchors,Giskard,Aequitas"},
+"Scientific Computing":{"Core":"NumPy,SciPy,SymPy,JAX,mpmath,Numba,Cython,numexpr,pint,uncertainties,FEniCS,Devito,CasADi,CVXPY,PuLP,OR-Tools,pyomo,GEKKO",
+"Domain Science":"Astropy,Biopython,scanpy,RDKit,Qiskit,QuTiP,PennyLane,Cirq,pymatgen,ASE,MDAnalysis,OpenMM,GeoPandas,Shapely,rasterio,Cartopy,PyProj,xarray,MetPy,obspy,Open3D,trimesh,pyvista,Cantera,PsychoPy,MNE,nilearn,Brian2,NEURON,scikit-bio,cobrapy,Galaxy",
+"Notebooks & Docs":"Jupyter,JupyterLab,Marimo,IPython,nbconvert,papermill,Quarto,Sphinx,MkDocs,Pelican,mkdocstrings,Voila,nbdev,jupytext,Colab"},
+"Security":{"Exploit Dev & Pwn":"pwntools,ROPgadget,ropper,angr,z3,unicorn,keystone,capstone,pwndbg,GEF,one_gadget,Manticore,Triton,qiling,frida,LIEF,BinaryNinja-api,pyelftools,checksec,pyelftools",
+"Network & AD Attack":"impacket,scapy,ldap3,pypykatz,bloodhound.py,mitm6,CrackMapExec,NetExec,Responder,Certipy,Coercer,evil-winrm-py,kerbrute,pyOpenSSL,pyshark,masscan,python-nmap,Ettercap",
+"Web Attack":"requests,sqlmap,wfuzz,dirsearch,XSStrike,commix,arjun,paramspider,Burp-Jython,ZAP-API,nuclei-python,selenium,Playwright,httpx,jwt_tool,Sublist3r,wafw00f,whatweb",
+"C2 & Post-Exploitation":"Sliver,Havoc,Empire,Covenant,Mythic,PoshC2,Pupy,Koadic,Merlin,Villain,pyinstaller,nuitka,donut,pyarmor,pexpect,paramiko,ptyprocess",
+"Fuzzing & Vuln Research":"atheris,boofuzz,AFL++,Hypothesis,python-afl,radamsa,Sulley,Peach,libFuzzer,pythonfuzz,Syzkaller,grammarinator,Semgrep,CodeQL,Bandit,pip-audit,safety,Trivy,Snyk,OSV",
+"Blue Team & SIEM":"pySigma,sigma-cli,yara-python,Splunk-SDK,elasticsearch-py,Wazuh-API,OSSEC,Suricata-update,Zeek,pyzeek,stix2,pymisp,OpenCTI,TheHive4py,Cortex4py,Shuffle,Demisto,SOAR,Chronicle,Sentinel",
+"DFIR":"Volatility3,pytsk3,plaso,python-evtx,oletools,regipy,dfvfs,libewf,python-registry,pefile,Velociraptor,Autopsy,Rekall,pyewf,Timesketch,GRR,log2timeline,Kuiper,ExifRead,mac_apt",
+"Reverse Engineering":"capstone,pefile,lief,frida,Ghidra-Python,IDAPython,r2pipe,radare2,uncompyle6,pycdc,decompyle3,angr,Binary-Ninja,miasm,pyelftools,rizin,unipacker,dnfile,pycparser,Detect-It-Easy",
+"OSINT & Recon":"Sherlock,Maigret,theHarvester,Recon-ng,SpiderFoot,holehe,Photon,shodan,censys,socialscan,instaloader,twint,snscrape,whois,dnsrecon,Amass,subfinder,OSRFramework,PhoneInfoga,GHunt,Metagoofil,exifread,pyhunter",
+"Crypto & Stego":"cryptography,pycryptodome,PyNaCl,gmpy2,SageMath,hashlib,passlib,hashcat,john,pwn-crypto,RsaCtfTool,Pillow,stegano,stegpy,zsteg,steghide,binwalk,foremost,exiftool,Ciphey,CyberChef,sympy,galois,fpylll,PyCryptoHack",
+"Cloud & Container Sec":"ScoutSuite,Prowler,CloudSploit,Pacu,CloudMapper,Checkov,Trivy,kube-hunter,kube-bench,Falco,Cartography,Steampipe,Cloudsplaining,PMapper,Docker-bench,Dockle,Grype,Syft",
+"Mobile & IoT Security":"frida,objection,androguard,apktool,jadx,mobsf,drozer,Quark-engine,pyserial,BLE-bleak,pyusb,Scapy-radio,binwalk,Firmwalker,chipwhisperer,pyvisa,flashrom,UART,Bettercap,KillerBee,RFCat,GNU-Radio"},
+"Embedded & Robotics":{"Microcontrollers":"MicroPython,CircuitPython,gpiozero,RPi.GPIO,pigpio,pyserial,pyusb,bleak,pymodbus,Adafruit-Blinka,smbus2,spidev,esptool,mpremote,Thonny,platformio,pyOCD,openocd-py",
+"Robotics & Sim":"rclpy,ROS2,PyBullet,MuJoCo,Gazebo,Isaac-Sim,Webots,pybotics,Drake,robotics-toolbox,pyrobosim,OMPL,Pinocchio,Klampt,CoppeliaSim",
+"Signals & SDR":"GNU-Radio,scipy.signal,pyrtlsdr,SoapySDR,pyhackrf,librosa,PySDR,Universal-Radio-Hacker,Inspectrum,audioop,pyaudio,sounddevice,python-control,control,pyadi-iio"},
+"GUI, Games, Media":{"Desktop GUI":"Tkinter,PyQt,PySide,Kivy,wxPython,Dear-PyGui,CustomTkinter,Toga,Flet,Eel,pywebview,Gooey,PySimpleGUI,Flexx,Textual,Rich,urwid,pyglet,FreeSimpleGUI",
+"Games & Graphics":"Pygame,Arcade,Panda3D,Pyglet,Ursina,Godot-py,Blender-bpy,moderngl,PyOpenGL,vispy,Manim,Pymunk,Ren'Py,Kivy,Cocos2d,Harfang3D,Raylib-py,Pyxel,Pygame-CE,PyBullet",
+"Audio & Video":"librosa,pydub,ffmpeg-python,moviepy,Whisper,opencv-python,mutagen,pedalboard,pyaudio,soundfile,madmom,music21,mido,pretty_midi,yt-dlp,pytube,imageio-ffmpeg,av",
+"Imaging":"Pillow,scikit-image,imageio,OpenCV,Wand,rembg,pyvips,pilkit,cairosvg,svglib,noise,pytesseract,qrcode,pyzbar,piexif,Real-ESRGAN,Fooocus"},
+"Finance & Business":{"Quant & Trading":"pandas,QuantLib,zipline,backtrader,vectorbt,TA-Lib,pandas-ta,PyPortfolioOpt,riskfolio-lib,cvxpy,empyrical,bt,freqtrade,Lean,mplfinance,ffn,pyfolio,statsmodels,arch,QuantStats",
+"Market & Crypto APIs":"yfinance,ccxt,alpaca-py,ib_insync,pandas-datareader,OpenBB,fredapi,Alpha-Vantage,polygon,binance-python,python-binance,Coinbase,ccxt.pro,TradingView-ta,investpy",
+"ERP & Business":"Odoo,ERPNext,Frappe,Tryton,Apache-Superset,Metabase,Redash,Reportlab,python-barcode,stripe,paypalrestsdk,Plaid,forex-python,python-sat,DocuSign,Faker,openpyxl"},
+"Blockchain & Web3":{"Ethereum":"web3.py,eth-brownie,ape,Vyper,slither,mythril,echidna,manticore,pyevmasm,eth-account,py-evm,hexbytes,eth-abi,Titanoboa,Woke,Halmos,Crytic,Foundry-py,eth-tester,pyrevm",
+"Other Chains":"solana-py,solders,pytezos,algorand-sdk,cosmpy,bitcoinlib,python-bitcoinlib,bip_utils,substrate-interface,stellar-sdk,xrpl-py,near-api-py,tonsdk,pycardano,algokit"},
+"Education & Community":{"Learning Tools":"turtle,Jupyter,Manim,Thonny,Mu,Trinket,Pyodide,JupyterLite,nbgrader,CS50,Codecademy,Exercism,Replit,Colab,Kaggle,Pythontutor,Brython,Skulpt,PyScript",
+"Contributing & Standards":"CPython,PEPs,typeshed,PyPy,MicroPython,Cython,Jython,IronPython,GraalPy,RustPython,Pyston,Codon,Nuitka,Mojo,PyPA,PSF,PyCon,Black,Sphinx,Read-the-Docs,devguide"}
+};
+function build(o,n="Python"){const r={name:n,children:[]};for(const k in o){const v=o[k];r.children.push(typeof v==="string"?{name:k,children:[...new Set(v.split(","))].map(x=>({name:x}))}:build(v,k))}return r}
+const root=d3.hierarchy(build(DATA));
+root.each(d=>{d._c=d.children;d.id=Math.random()});
+let total=0;root.each(d=>{if(!d._c)total++});
+document.getElementById("st").textContent=total+" libraries / frameworks · "+root.children.length+" domains";
+const svg=d3.select("#v"),g=d3.select("#g");
+const zoom=d3.zoom().scaleExtent([.2,2.5]).on("zoom",e=>g.attr("transform",e.transform));
+svg.call(zoom);
+function fit(){const h=innerHeight;svg.call(zoom.transform,d3.zoomIdentity.translate(30,h/2).scale(.9))}
+const cnt=d=>d._c?d.leaves().length:0;
+function collapse(){root.each(d=>{if(d.depth>0&&d.children)d.children=null});root.children=root._c}
+function update(){
+const t=d3.tree().nodeSize([20,230]);t(root);
+const nodes=root.descendants(),links=root.links();
+g.selectAll(".l").data(links,d=>d.target.id).join("path").attr("class","l").attr("d",d3.linkHorizontal().x(d=>d.y).y(d=>d.x));
+const q=document.getElementById("q").value.trim().toLowerCase();
+const n=g.selectAll(".n").data(nodes,d=>d.id).join(e=>{const s=e.append("g").attr("class","n");s.append("circle").attr("r",5);s.append("text").attr("dy",4).attr("x",10);s.on("click",(ev,d)=>{if(!d._c){window.open("https://pypi.org/search/?q="+encodeURIComponent(d.data.name),"_blank","noopener");return}d.children=d.children?null:d._c;update()});return s});
+n.attr("transform",d=>`translate(${d.y},${d.x})`).classed("k",d=>d._c&&!d.children).classed("m",d=>q&&!d._c&&d.data.name.toLowerCase().includes(q));
+n.select("text").text(d=>d.data.name+(d._c&&d.depth>0?` (${d.leaves().length})`:""));
+}
+const q=document.getElementById("q");
+q.oninput=()=>{const s=q.value.trim().toLowerCase();collapse();if(s){root.each(d=>{if(!d._c&&d.data.name.toLowerCase().includes(s))d.ancestors().forEach(a=>{if(a._c)a.children=a._c})})}update()};
+ea.onclick=()=>{root.each(d=>{if(d._c)d.children=d._c});update()};
+ca.onclick=()=>{q.value="";collapse();update()};
+document.getElementById("fit").onclick=fit;
+collapse();update();fit();
+</script></body></html>
